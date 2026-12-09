@@ -101,6 +101,7 @@ Z.i18n.add("fr", {
     cols1: "1 colonne", cols2: "2 colonnes", cols3: "3 colonnes", cols4: "4 colonnes",
     columns: "Colonnes à l'impression", auto: "Auto",
     showKey: "Corrigé", keyNone: "Sans corrigé", keySame: "Sur la même fiche", keyPage: "Page à part",
+    colorLabel: "Couleur", colorOn: "En couleur", colorOff: "Noir et blanc",
     workspace: "Espace pour les calculs",
     spaceNone: "Aucun (compact)",
     spaceNormal: "Normal",

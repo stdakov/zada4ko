@@ -45,9 +45,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="/media/css/base.css?v=10">
-<link rel="stylesheet" href="/media/css/app.css?v=10">
-<link rel="stylesheet" href="/media/css/print.css?v=10">
+<link rel="stylesheet" href="/media/css/base.css?v=11">
+<link rel="stylesheet" href="/media/css/app.css?v=11">
+<link rel="stylesheet" href="/media/css/print.css?v=11">
 
 <script type="application/ld+json">
 {
@@ -349,6 +349,14 @@
             </div>
 
             <div class="opt-row">
+              <label class="lbl" for="optColor" data-i18n="colorLabel">Colour</label>
+              <select class="inp" id="optColor">
+                <option value="1" selected data-i18n="colorOn">In colour</option>
+                <option value="0" data-i18n="colorOff">Black and white</option>
+              </select>
+            </div>
+
+            <div class="opt-row">
               <label class="lbl" for="optVariants" data-i18n="variants">Variants</label>
               <select class="inp" id="optVariants">
                 <option value="1">1</option><option value="2">2</option>
@@ -530,19 +538,19 @@
 
 <div class="toast-wrap" id="toasts"></div>
 
-<script src="/media/js/confetti.min.js?v=10"></script>
-<script src="/media/js/core.js?v=10"></script>
-<script src="/media/js/i18n/bg.js?v=10"></script>
-<script src="/media/js/i18n/en.js?v=10"></script>
-<script src="/media/js/store.js?v=10"></script>
-<script src="/media/js/gen/registry.js?v=10"></script>
-<script src="/media/js/gen/arith.js?v=10"></script>
-<script src="/media/js/gen/word.js?v=10"></script>
-<script src="/media/js/gen/measure.js?v=10"></script>
-<script src="/media/js/gen/advanced.js?v=10"></script>
-<script src="/media/js/sheet.js?v=10"></script>
-<script src="/media/js/solve.js?v=10"></script>
-<script src="/media/js/app.js?v=10"></script>
+<script src="/media/js/confetti.min.js?v=11"></script>
+<script src="/media/js/core.js?v=11"></script>
+<script src="/media/js/i18n/bg.js?v=11"></script>
+<script src="/media/js/i18n/en.js?v=11"></script>
+<script src="/media/js/store.js?v=11"></script>
+<script src="/media/js/gen/registry.js?v=11"></script>
+<script src="/media/js/gen/arith.js?v=11"></script>
+<script src="/media/js/gen/word.js?v=11"></script>
+<script src="/media/js/gen/measure.js?v=11"></script>
+<script src="/media/js/gen/advanced.js?v=11"></script>
+<script src="/media/js/sheet.js?v=11"></script>
+<script src="/media/js/solve.js?v=11"></script>
+<script src="/media/js/app.js?v=11"></script>
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {

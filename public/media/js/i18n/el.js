@@ -143,6 +143,7 @@ Z.i18n.add("el", {
     cols1: "1 στήλη", cols2: "2 στήλες", cols3: "3 στήλες", cols4: "4 στήλες",
     columns: "Στήλες στην εκτύπωση", auto: "Αυτόματα",
     showKey: "Λύσεις", keyNone: "Χωρίς λύσεις", keySame: "Στο ίδιο φύλλο", keyPage: "Ξεχωριστή σελίδα",
+    colorLabel: "Χρώμα", colorOn: "Έγχρωμο", colorOff: "Ασπρόμαυρο",
     workspace: "Χώρος για πράξεις",
     spaceNone: "Καθόλου (πυκνό)",
     spaceNormal: "Κανονικός",

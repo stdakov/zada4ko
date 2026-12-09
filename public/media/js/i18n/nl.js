@@ -96,6 +96,7 @@ Z.i18n.add("nl", {
     cols1: "1 kolom", cols2: "2 kolommen", cols3: "3 kolommen", cols4: "4 kolommen",
     columns: "Kolommen bij printen", auto: "Auto",
     showKey: "Antwoorden", keyNone: "Geen antwoorden", keySame: "Op hetzelfde blad", keyPage: "Aparte pagina",
+    colorLabel: "Kleur", colorOn: "In kleur", colorOff: "Zwart-wit",
     workspace: "Ruimte om te rekenen",
     spaceNone: "Geen (compact)",
     spaceNormal: "Normaal",

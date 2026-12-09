@@ -102,6 +102,7 @@ Z.i18n.add("es", {
     cols1: "1 columna", cols2: "2 columnas", cols3: "3 columnas", cols4: "4 columnas",
     columns: "Columnas al imprimir", auto: "Auto",
     showKey: "Soluciones", keyNone: "Sin soluciones", keySame: "En la misma hoja", keyPage: "En página aparte",
+    colorLabel: "Color", colorOn: "En color", colorOff: "Blanco y negro",
     workspace: "Espacio para trabajar",
     spaceNone: "Ninguno (compacto)",
     spaceNormal: "Normal",

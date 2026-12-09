@@ -230,6 +230,7 @@
     $("#optKey").value = App.cfg.key;
     $("#optPoints").value = String(App.cfg.points);
     $("#optSpace").value = String(App.cfg.space);
+    $("#optColor").value = App.cfg.color ? "1" : "0";
     $("#optVariants").value = String(App.cfg.variants);
     $("#seedBox").textContent = App.cfg.seed;
   }
@@ -265,6 +266,9 @@
     });
     $("#optSpace").addEventListener("change", function (e) {
       App.cfg.space = H.clamp(H.toInt(e.target.value, 1), 0, 2); softRefresh();
+    });
+    $("#optColor").addEventListener("change", function (e) {
+      App.cfg.color = e.target.value === "1" ? 1 : 0; softRefresh();
     });
     $("#optVariants").addEventListener("change", function (e) {
       App.cfg.variants = H.toInt(e.target.value, 1); softRefresh();

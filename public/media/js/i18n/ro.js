@@ -123,6 +123,7 @@ Z.i18n.add("ro", {
     cols1: "1 coloană", cols2: "2 coloane", cols3: "3 coloane", cols4: "4 coloane",
     columns: "Coloane la tipărire", auto: "Automat",
     showKey: "Răspunsuri", keyNone: "Fără răspunsuri", keySame: "Pe aceeași fișă", keyPage: "Pagină separată",
+    colorLabel: "Culoare", colorOn: "Color", colorOff: "Alb-negru",
     workspace: "Spațiu de lucru",
     spaceNone: "Fără (compact)",
     spaceNormal: "Normal",

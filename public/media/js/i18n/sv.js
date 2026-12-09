@@ -94,6 +94,7 @@ Z.i18n.add("sv", {
     cols1: "1 kolumn", cols2: "2 kolumner", cols3: "3 kolumner", cols4: "4 kolumner",
     columns: "Kolumner vid utskrift", auto: "Auto",
     showKey: "Facit", keyNone: "Inget facit", keySame: "Samma blad", keyPage: "Egen sida",
+    colorLabel: "Färg", colorOn: "I färg", colorOff: "Svartvitt",
     workspace: "Plats för uträkning",
     spaceNone: "Ingen (kompakt)",
     spaceNormal: "Normal",

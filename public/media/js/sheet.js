@@ -20,6 +20,7 @@
       space: 1,            // 0 = compact, 1 = normal, 2 = extra room to work
       points: 0,           // 0 = don't print points
       variants: 1,
+      color: 1,            // 1 = coloured accents, 0 = black and white
       mode: "solve",       // solve | print — carried in the shared link
       seed: Z.newSeed()
     };
@@ -313,7 +314,8 @@
     model.sections.forEach(function (s) { total += s.tasks.length; });
     var maxPoints = cfg.points ? total * cfg.points : 0;
 
-    var html = '<div class="sheet-fit"><div class="sheet">';
+    var sheetCls = "sheet" + (cfg.color ? " color" : "");
+    var html = '<div class="sheet-fit"><div class="' + sheetCls + '">';
 
     /* header */
     html += '<div class="sh-head">' +
@@ -338,7 +340,7 @@
       var cols = colsFor(cfg, sec.gen, sec.tasks, widths);
       var boxCls = Sheet.boxClass(sec.tasks);
       var pts = cfg.points ? sec.tasks.length * cfg.points : 0;
-      html += '<section class="sh-sec">';
+      html += '<section class="sh-sec c' + (si % 5) + '">';
       html += '<div class="sh-sec-hd"><h3>' + (si + 1) + ". " + Z.i18n.gen(sec.gen, "name") + "</h3>" +
         (pts ? '<span class="pts">' + pts + " " + t("pts") + "</span>" : "") + "</div>";
       html += '<p class="sh-instr">' + Z.i18n.gen(sec.gen, "instr") + "</p>";
@@ -369,7 +371,7 @@
 
     /* the key on its own page gets the same footer */
     if (cfg.key === "page") {
-      html += '<div class="sheet-fit"><div class="sheet">' +
+      html += '<div class="sheet-fit"><div class="' + sheetCls + '">' +
         Sheet.renderKey(model) + Sheet.footer(model) + "</div></div>";
     }
     return html;
@@ -432,6 +434,7 @@
     if (cfg.space !== 1) p.push("w=" + cfg.space);
     if (cfg.points) p.push("p=" + cfg.points);
     if (cfg.variants > 1) p.push("v=" + cfg.variants);
+    if (!cfg.color) p.push("bw=1");
     if (cfg.mode === "print") p.push("m=print");
     return p.join("&");
   };
@@ -455,6 +458,7 @@
         case "w": cfg.space = H.clamp(H.toInt(v, 1), 0, 2); break;
         case "p": cfg.points = H.clamp(H.toInt(v, 0), 0, 20); break;
         case "v": cfg.variants = H.clamp(H.toInt(v, 1), 1, 4); break;
+        case "bw": cfg.color = v === "1" ? 0 : 1; break;
         case "m": if (v === "print" || v === "solve") cfg.mode = v; break;
         case "t":
           cfg.topics = v.split("_").map(function (part) {

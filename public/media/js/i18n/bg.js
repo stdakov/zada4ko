@@ -110,6 +110,7 @@ Z.i18n.add("bg", {
     cols1: "1 колона", cols2: "2 колони", cols3: "3 колони", cols4: "4 колони",
     showKey: "Ключ с отговори",
     keyNone: "Без ключ", keySame: "На същия лист", keyPage: "Отделна страница",
+    colorLabel: "Цветове", colorOn: "Цветно", colorOff: "Черно-бяло",
     workspace: "Място за решение",
     spaceNone: "Без (сбито)",
     spaceNormal: "Нормално",

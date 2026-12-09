@@ -45,6 +45,8 @@
   }
   .sh-head { border-bottom: 2pt solid #000; }
   .sh-foot { border-top: 1.5pt solid #000; }
+  .sheet.color .sh-head { border-bottom-color: var(--acc); }
+  .sheet.color .sh-foot { border-top-color: var(--acc); }
 
   a { color: #000; text-decoration: none; }
   a[href]::after { content: ""; }

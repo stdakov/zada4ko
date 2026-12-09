@@ -125,6 +125,7 @@
       cols1: "1 kolumna", cols2: "2 kolumny", cols3: "3 kolumny", cols4: "4 kolumny",
       columns: "Kolumny na wydruku", auto: "Auto",
       showKey: "Klucz odpowiedzi", keyNone: "Bez klucza", keySame: "Na tej samej kartce", keyPage: "Osobna strona",
+      colorLabel: "Kolor", colorOn: "W kolorze", colorOff: "Czarno-białe",
       workspace: "Miejsce na obliczenia",
       spaceNone: "Brak (zwięźle)",
       spaceNormal: "Normalne",

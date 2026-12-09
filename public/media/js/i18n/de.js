@@ -94,6 +94,7 @@ Z.i18n.add("de", {
     cols1: "1 Spalte", cols2: "2 Spalten", cols3: "3 Spalten", cols4: "4 Spalten",
     columns: "Spalten beim Druck", auto: "Auto",
     showKey: "Lösungen", keyNone: "Keine Lösungen", keySame: "Auf demselben Blatt", keyPage: "Eigene Seite",
+    colorLabel: "Farbe", colorOn: "Farbig", colorOff: "Schwarz-weiß",
     workspace: "Platz zum Rechnen",
     spaceNone: "Keiner (kompakt)",
     spaceNormal: "Normal",

@@ -565,3 +565,31 @@ select.inp.lang-sel {
   background: var(--paper); border: 3px solid var(--line); box-shadow: var(--pop);
   animation: toastIn 0.3s var(--ease);
 }
+
+/* ---------------- Coloured worksheet (optional) ----------------
+   Accents only — rules, headings and task numbers — so the sheet stays light
+   on ink and still reads well on a black-and-white printer. Nothing here
+   changes a size: the page fit is measured the same with or without colour. */
+.sheet.color { --acc: #7a3ecb; --tint: #f1e9fc; }
+.sheet.color .sh-sec.c0 { --acc: #2a72e0; --tint: #e6f0ff; }
+.sheet.color .sh-sec.c1 { --acc: #e8433f; --tint: #ffe9e8; }
+.sheet.color .sh-sec.c2 { --acc: #16a394; --tint: #e0f7f4; }
+.sheet.color .sh-sec.c3 { --acc: #7a3ecb; --tint: #f1e9fc; }
+.sheet.color .sh-sec.c4 { --acc: #d97a00; --tint: #fff1d6; }
+.sheet.color .sh-head { border-bottom-color: var(--acc); }
+.sheet.color .sh-head .sh-brand,
+.sheet.color .sh-title h2 { color: var(--acc); }
+.sheet.color .sh-head .sh-brand small { color: #555; }
+.sheet.color .sh-score .box { border-color: #e8433f; }
+.sheet.color .sh-sec-hd {
+  border-left-color: var(--acc); background: var(--tint);
+  border-radius: 0 6px 6px 0;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.sheet.color .sh-sec-hd h3,
+.sheet.color .sh-cell .no { color: var(--acc); }
+.sheet.color .sh-box,
+.sheet.color .sh-choices i { border-color: var(--acc); }
+.sheet.color .sh-foot { border-top-color: var(--acc); }
+.sheet.color .sh-key { border-color: #16a394; }
+.sheet.color .sh-key h3 { color: #16a394; }

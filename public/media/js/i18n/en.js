@@ -91,6 +91,7 @@ Z.i18n.add("en", {
     cols1: "1 column", cols2: "2 columns", cols3: "3 columns", cols4: "4 columns",
     columns: "Print columns", auto: "Auto",
     showKey: "Answer key", keyNone: "No key", keySame: "Same sheet", keyPage: "Separate page",
+    colorLabel: "Colour", colorOn: "In colour", colorOff: "Black and white",
     workspace: "Working space",
     spaceNone: "None (compact)",
     spaceNormal: "Normal",
