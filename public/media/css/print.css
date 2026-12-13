@@ -51,3 +51,9 @@
   a { color: #000; text-decoration: none; }
   a[href]::after { content: ""; }
 }
+
+@media print {
+  .sh-foot { break-before: avoid; page-break-before: avoid; }
+  .sh-key h3 { break-after: avoid; page-break-after: avoid; }
+  .sheet:not(.color) { --acc: #111; }
+}

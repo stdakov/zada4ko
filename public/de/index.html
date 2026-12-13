@@ -45,9 +45,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="/media/css/base.css?v=11">
-<link rel="stylesheet" href="/media/css/app.css?v=11">
-<link rel="stylesheet" href="/media/css/print.css?v=11">
+<link rel="stylesheet" href="/media/css/base.css?v=16">
+<link rel="stylesheet" href="/media/css/app.css?v=16">
+<link rel="stylesheet" href="/media/css/print.css?v=16">
 
 <script type="application/ld+json">
 {
@@ -113,6 +113,7 @@
     <nav class="topnav" id="topnav">
       <a href="#/home" data-i18n="navHome">Start</a>
       <a href="#/studio" data-i18n="navStudio">Aufgaben erstellen</a>
+      <a href="#/contest" data-i18n="navContest">Wettbewerb</a>
       <a href="#/teachers" data-i18n="navTeachers">Für Lehrkräfte</a>
       <a href="#/progress" data-i18n="navProgress">Mein Fortschritt</a>
       <a href="#/about" data-i18n="navAbout">So funktioniert's</a>
@@ -136,14 +137,13 @@
             <span class="hl" data-i18n="heroTitleHl">neugierige Kinder</span>
           </h1>
           <p class="hero-lead" data-i18n="heroLead">Wähle die Klasse und die Themen und du bekommst sofort ein fertiges Arbeitsblatt. Löse es online mit direkter Kontrolle oder drucke es aus – für eine Probe, die Hausaufgaben oder zum Üben.</p>
-          <div class="hero-cta">
-            <a class="btn btn-lg btn-grape" href="#/studio">✨ <span data-i18n="heroCta1">Aufgaben erstellen</span></a>
-            <button class="btn btn-lg btn-paper" data-quick="1:addsub.10,counting.4,compare.6" data-mode="solve">
-              🚀 <span data-i18n="heroCta2">Schnellstart: 1. Klasse</span>
-            </button>
+          <div class="launch">
+            <button type="button" class="btn btn-grape" data-launch="solve">🎮 <span data-i18n="practice">Üben</span></button>
+            <a class="btn" href="#/contest">🏆 <span data-i18n="navContest">Wettbewerb</span></a>
+            <button type="button" class="btn btn-paper" data-launch="print">📄 <span data-i18n="worksheet">Arbeitsblatt erstellen</span></button>
           </div>
           <div class="hero-stats">
-            <div><b>20+</b><span data-i18n="stat1">Aufgabentypen</span></div>
+            <div><b>37</b><span data-i18n="stat1">Aufgabentypen</span></div>
             <div><b>8</b><span data-i18n="stat2">Klassenstufen</span></div>
             <div><b>∞</b><span data-i18n="stat3">Kombinationen</span></div>
           </div>
@@ -261,6 +261,19 @@
 </section>
 
 <!-- ===================== STUDIO ===================== -->
+<section class="view" id="view-contest">
+  <div class="wrap wrap-narrow">
+    <div class="race-head"><h1>🏆 <span data-i18n="navContest">Wettbewerb</span></h1></div>
+    <form class="card card-pad" id="raceSetup">
+      <fieldset><legend data-i18n="stepGrade">Klasse</legend><div class="race-options" id="raceGrades"></div></fieldset>
+      <fieldset><legend data-i18n="totalTasks">Aufgaben insgesamt</legend><div class="race-options" id="raceCounts"></div></fieldset>
+      <fieldset><legend>⏱</legend><div class="race-options" id="raceTimes"></div></fieldset>
+      <div id="raceLevels"></div>
+      <button class="btn btn-lg btn-grape" data-i18n="begin">Start</button>
+    </form>
+    <div id="racePlay"></div>
+  </div>
+</section>
 <section class="view" id="view-studio">
   <div class="wrap">
     <div class="sec-head noprint">
@@ -284,11 +297,39 @@
 
           <div class="group">
             <div class="group-t"><span class="n">2</span><span data-i18n="pickTopics">Themen wählen</span></div>
+            <div id="selectedTopics"></div>
             <div class="topics" id="panelTopics"></div>
           </div>
 
-          <div class="group">
-            <div class="group-t"><span class="n">3</span><span data-i18n="stepSettings">Einstellungen</span></div>
+          <div class="group hidden" id="paperOptions">
+            <div class="opt-row">
+              <label class="lbl" for="optKey" data-i18n="showKey">Lösungen</label>
+              <select class="inp" id="optKey">
+                <option value="none" data-i18n="keyNone">Keine Lösungen</option>
+                <option value="same" data-i18n="keySame">Auf demselben Blatt</option>
+                <option value="page" selected data-i18n="keyPage">Eigene Seite</option>
+                <option value="only" data-i18n="keyOnly">Nur Lösungen</option>
+              </select>
+            </div>
+            <div class="opt-row">
+              <label class="lbl" for="optSpace" data-i18n="workspace">Platz zum Rechnen</label>
+              <select class="inp" id="optSpace">
+                <option value="0" data-i18n="spaceNone">Keiner (kompakt)</option>
+                <option value="1" selected data-i18n="spaceNormal">Normal</option>
+                <option value="2" data-i18n="spaceMore">Mehr</option>
+              </select>
+            </div>
+            <div class="opt-row">
+              <label class="lbl" for="optVariants" data-i18n="variants">Gruppen</label>
+              <select class="inp" id="optVariants">
+                <option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option>
+              </select>
+            </div>
+            <p class="tiny muted" style="margin:-4px 0 0" data-i18n="variantsHint">Gleiche Themen, andere Zahlen – Abschreiben zwecklos.</p>
+          </div>
+          <details class="group options">
+            <summary class="group-t"><span class="n">3</span><span data-i18n="stepSettings">Einstellungen</span></summary>
 
             <div class="opt-row full">
               <label class="lbl" for="optTitle" data-i18n="titleLabel">Titel des Blatts</label>
@@ -322,14 +363,6 @@
               </select>
             </div>
 
-            <div class="opt-row">
-              <label class="lbl" for="optKey" data-i18n="showKey">Lösungen</label>
-              <select class="inp" id="optKey">
-                <option value="none" data-i18n="keyNone">Keine Lösungen</option>
-                <option value="same" data-i18n="keySame">Auf demselben Blatt</option>
-                <option value="page" selected data-i18n="keyPage">Eigene Seite</option>
-              </select>
-            </div>
 
             <div class="opt-row">
               <label class="lbl" for="optPoints" data-i18n="points">Punkte pro Aufgabe</label>
@@ -339,14 +372,6 @@
               </select>
             </div>
 
-            <div class="opt-row">
-              <label class="lbl" for="optSpace" data-i18n="workspace">Platz zum Rechnen</label>
-              <select class="inp" id="optSpace">
-                <option value="0" data-i18n="spaceNone">Keiner (kompakt)</option>
-                <option value="1" selected data-i18n="spaceNormal">Normal</option>
-                <option value="2" data-i18n="spaceMore">Mehr</option>
-              </select>
-            </div>
 
             <div class="opt-row">
               <label class="lbl" for="optColor" data-i18n="colorLabel">Farbe</label>
@@ -356,15 +381,7 @@
               </select>
             </div>
 
-            <div class="opt-row">
-              <label class="lbl" for="optVariants" data-i18n="variants">Gruppen</label>
-              <select class="inp" id="optVariants">
-                <option value="1">1</option><option value="2">2</option>
-                <option value="3">3</option><option value="4">4</option>
-              </select>
-            </div>
-            <p class="tiny muted" style="margin:-4px 0 0" data-i18n="variantsHint">Gleiche Themen, andere Zahlen – Abschreiben zwecklos.</p>
-          </div>
+          </details>
 
           <div class="group">
             <div class="row center between">
@@ -377,6 +394,7 @@
           </div>
 
         </div>
+        <button id="jumpTasks" class="btn btn-grape" data-i18n="begin">Start</button>
       </aside>
 
       <!-- RIGHT: output -->
@@ -386,10 +404,11 @@
             <button type="button" data-m="solve" class="on">🎮 <span data-i18n="modeSolve">Online lösen</span></button>
             <button type="button" data-m="print">📄 <span data-i18n="modePrint">Blatt zum Drucken</span></button>
           </div>
+          <label class="solo"><input type="checkbox" id="solo"> <span data-i18n="oneByOne">Einzeln</span></label>
           <span class="sep"></span>
           <span id="printTools" class="row center hidden" style="gap:10px">
-            <button class="btn btn-sm btn-coral" id="btnPrint">🖨 <span data-i18n="btnPrint">Drucken</span></button>
-            <span class="chip" id="pageEstWrap" data-i18n-aria="pagesEst">📄&nbsp;<b id="pageEst">1</b>&nbsp;<span data-i18n="pagesWord">A4-Seiten</span></span>
+            <button class="btn btn-sm btn-coral" id="btnPrint">🖨 <span data-i18n="btnPrint">Drucken</span> / PDF</button>
+            <span class="chip" id="pageEstWrap" data-i18n-aria="pagesEst">📄&nbsp;≈ <b id="pageEst">1</b>&nbsp;<span data-i18n="pagesWord">A4-Seiten</span></span>
           </span>
           <button class="btn btn-sm btn-paper" id="btnShare">🔗 <span data-i18n="btnShare">Link kopieren</span></button>
         </div>
@@ -408,6 +427,9 @@
       <p data-i18n="teachLead">Eine ganze Klassenarbeit in 30 Sekunden – mit Gruppen und Lösungsblatt.</p>
     </div>
 
+    <div class="tac teacher-start">
+      <button type="button" class="btn btn-grape" data-launch="print">📄 <span data-i18n="worksheet">Arbeitsblatt erstellen</span></button>
+    </div>
     <div class="stack">
       <div class="callout" style="border-left-color:var(--sun)">
         <span class="c-ico">1️⃣</span>
@@ -538,19 +560,20 @@
 
 <div class="toast-wrap" id="toasts"></div>
 
-<script src="/media/js/confetti.min.js?v=11"></script>
-<script src="/media/js/core.js?v=11"></script>
-<script src="/media/js/i18n/bg.js?v=12"></script>
-<script src="/media/js/i18n/en.js?v=11"></script>
-<script src="/media/js/store.js?v=11"></script>
-<script src="/media/js/gen/registry.js?v=11"></script>
-<script src="/media/js/gen/arith.js?v=11"></script>
-<script src="/media/js/gen/word.js?v=11"></script>
-<script src="/media/js/gen/measure.js?v=11"></script>
-<script src="/media/js/gen/advanced.js?v=11"></script>
-<script src="/media/js/sheet.js?v=11"></script>
-<script src="/media/js/solve.js?v=11"></script>
-<script src="/media/js/app.js?v=12"></script>
+<script src="/media/js/confetti.min.js?v=16"></script>
+<script src="/media/js/core.js?v=16"></script>
+<script src="/media/js/i18n/bg.js?v=16"></script>
+<script src="/media/js/i18n/en.js?v=16"></script>
+<script src="/media/js/store.js?v=16"></script>
+<script src="/media/js/gen/registry.js?v=16"></script>
+<script src="/media/js/gen/arith.js?v=16"></script>
+<script src="/media/js/gen/word.js?v=16"></script>
+<script src="/media/js/gen/measure.js?v=16"></script>
+<script src="/media/js/gen/advanced.js?v=16"></script>
+<script src="/media/js/sheet.js?v=16"></script>
+<script src="/media/js/solve.js?v=16"></script>
+<script src="/media/js/contest.js?v=16"></script>
+<script src="/media/js/app.js?v=16"></script>
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {

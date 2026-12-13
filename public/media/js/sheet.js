@@ -16,7 +16,7 @@
       topics: [],          // [{ id, count }]
       title: "",
       cols: 0,             // 0 = auto
-      key: "page",         // none | same | page
+      key: "page",         // none | same | page | only
       space: 1,            // 0 = compact, 1 = normal, 2 = extra room to work
       points: 0,           // 0 = don't print points
       variants: 1,
@@ -243,8 +243,11 @@
    * back to counting characters.
    */
   function colsFor(cfg, gen, tasks, widths) {
-    if (cfg.cols) return H.clamp(cfg.cols, 1, 4);
-    var max = H.clamp(gen.cols || 2, 1, 4);
+    // A requested column count is an upper bound. Never squeeze a diagram
+    // or a word problem into the space reserved for a short expression.
+    var hasBlock = tasks.some(function (task) { return task.layout !== "expr"; });
+    var max = H.clamp(cfg.cols || gen.cols || 2, 1, 4);
+    if (hasBlock) max = Math.min(max, gen.cols || 1);
     var need = (widths && widths[gen.id]) || guessWidthPx(tasks, cfg);
     if (!need) return max;               // nothing to measure (diagrams only)
     var text = TEXT_MM * MM;
@@ -316,6 +319,10 @@
 
     var sheetCls = "sheet" + (cfg.color ? " color" : "");
     var html = '<div class="sheet-fit"><div class="' + sheetCls + '">';
+
+    if (cfg.key === "only") {
+      return html + Sheet.renderKey(model) + Sheet.footer(model) + "</div></div>";
+    }
 
     /* header */
     html += '<div class="sh-head">' +
@@ -391,6 +398,10 @@
     var html = '<div class="sh-key">';
     html += "<h3>🔑 " + t("answersKey") +
       (model.cfg.variants > 1 ? " — " + t("variant") + " " + Sheet.variantLetter(model.variant) : "") + "</h3>";
+    if (model.cfg.key !== "same") {
+      html += "<p>" + t("grade" + model.cfg.grade) +
+        (model.cfg.title ? " · " + H.esc(model.cfg.title) : "") + "</p>";
+    }
     // rows, for the same reason the task lists use them
     var all = Sheet.allTasks(model);
     var cols = all.length <= 8 ? 2 : 4;
@@ -413,6 +424,13 @@
     var n = H.clamp(cfg.variants || 1, 1, 4);
     var models = [];
     for (var i = 0; i < n; i++) models.push(Sheet.build(cfg, i));
+    // Keep short keys together so a teacher can print one reference copy.
+    if (cfg.key === "only") {
+      return '<div class="sheet-fit"><div class="sheet key-pack' + (cfg.color ? " color" : "") + '">' +
+        models.map(function (model) {
+          return '<div class="key-copy">' + Sheet.renderKey(model) + Sheet.footer(model) + "</div>";
+        }).join("") + "</div></div>";
+    }
     var widths = Sheet.measureTopics(models);
     var out = "";
     models.forEach(function (m) { out += Sheet.renderPaper(m, widths); });
@@ -454,7 +472,7 @@
         case "s": if (v) cfg.seed = v.slice(0, 24); break;
         case "h": cfg.title = v.slice(0, 90); break;
         case "c": cfg.cols = H.clamp(H.toInt(v, 0), 0, 4); break;
-        case "k": if (["none", "same", "page"].indexOf(v) >= 0) cfg.key = v; break;
+        case "k": if (["none", "same", "page", "only"].indexOf(v) >= 0) cfg.key = v; break;
         case "w": cfg.space = H.clamp(H.toInt(v, 1), 0, 2); break;
         case "p": cfg.points = H.clamp(H.toInt(v, 0), 0, 20); break;
         case "v": cfg.variants = H.clamp(H.toInt(v, 1), 1, 4); break;

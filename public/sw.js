@@ -5,7 +5,7 @@
    ========================================================================== */
 "use strict";
 
-var CACHE = "zada4ko-v12";
+var CACHE = "zada4ko-v16";
 
 var SHELL = [
   "./",
@@ -25,6 +25,7 @@ var SHELL = [
   "media/js/gen/advanced.js",
   "media/js/sheet.js",
   "media/js/solve.js",
+  "media/js/contest.js",
   "media/js/app.js",
   "site.webmanifest",
   "media/icon/favicon.svg",

@@ -4,7 +4,7 @@
 
 Pick a grade, pick the topics, and get an endless supply of maths tasks.
 Solve them online with instant checking, or print a clean A4 worksheet with an
-answer key for the teacher. Bulgarian and English.
+answer key for the teacher. Available in 12 languages.
 
 No build step, no dependencies, no backend — plain HTML, CSS and vanilla JS.
 
@@ -12,17 +12,27 @@ No build step, no dependencies, no backend — plain HTML, CSS and vanilla JS.
 
 ## What it does
 
-- **27 task generators** spanning preschool to grade 7: counting, addition and
+- **37 task generators** spanning preschool to grade 7: counting, addition and
   subtraction, column arithmetic, times tables, multi-digit × and ÷, order of
   operations, missing numbers, comparing, sequences, rounding, place value,
   word problems, telling the time, units, money, geometry, fractions, decimals,
   percentages, divisibility / GCD / LCM, powers and roots, negative numbers,
-  equations, algebraic identities, Pythagoras, Roman numerals and brain teasers.
-- **Two modes** — solve online (instant checking, score, streak, stars,
+  equations, algebraic identities, Pythagoras, Roman numerals, brain teasers,
+  and ten competition topics (digit puzzles, combined perimeters, repeating patterns,
+  recurrence sequences, matchstick grids, queue positions, balancing groups,
+  perimeter changes, ratios and coordinate quadrants).
+- **Worksheet modes** — solve online (instant checking, score, streak, stars,
   confetti) or a printable A4 sheet (name/class/date, points per task,
   working space, answer key).
+- **Competition practice** at `#/contest` for grades 1–7. Choose 10, 15 or
+  20 questions with an optional 15, 30 or 45 minute countdown. Each stage
+  earns 1, 2 or 3 points per correct answer. Review solutions at the end.
+  The timer keeps running across views. Reloading ends the current round.
 - **Variants A / B / C / D** — the same topics with different numbers, so a
   class can sit the same test without copying.
+- **Classroom printing** — print student copies without answers, then select
+  “Answers only” to print the matching keys together. Keep the seed, grade,
+  difficulty, topics and counts unchanged between print runs.
 - **Reproducible sheets** — every worksheet has a short code (the RNG seed).
   The same code always rebuilds the exact same tasks, so a shared link hands
   everyone an identical worksheet.
@@ -48,6 +58,7 @@ public/
     store.js            local progress and badges
     sheet.js            sheet model, paper rendering, URL encoding
     solve.js            interactive solving and answer checking
+    contest.js          competition setup, countdown, scoring and review
     app.js              routing, studio UI, printing
     gen/
       registry.js       generator registry, task helpers, name pools
@@ -81,6 +92,8 @@ To add a language: copy `en.js` to `xx.js`, translate it (including
 `?lang=` redirect in `.htaccess`, run `node tools/build-pages.js`, then check it:
 
 ```
+node tools/check-print.js        # print modes, answer keys and shared links
+node tools/check-contests.js     # competition answers and round composition
 node tools/check-i18n.js xx      # missing keys, broken text, answers ≠ English
 node tools/sample-i18n.js xx     # print sample tasks to read the grammar
 ```
@@ -147,8 +160,8 @@ The studio keeps its whole state in the hash, so any sheet is a link:
 | `s` | sheet code (RNG seed) |
 | `t` | topics as `id.count` joined by `_` |
 | `h` | sheet title |
-| `c` | print columns, 0 = auto |
-| `k` | answer key: `none` \| `same` \| `page` |
+| `c` | maximum print columns, 0 = auto |
+| `k` | answer key: `none` \| `same` \| `page` \| `only` |
 | `w` | working space: 0 compact / 1 normal / 2 extra |
 | `p` | points per task |
 | `v` | number of variants, 1–4 |

@@ -439,4 +439,141 @@
         sol: Z.m("adv.towersSol", { n: tot, per: pages, q: Math.floor(tot / pages), r: tot % pages }) };
     }
   });
+
+  /* Competition problems */
+  function contest(id, icon, make, grades) {
+    reg.add({ contest: true, id: id, icon: icon, grades: grades || [4, 5, 6, 7], cols: 1, make: make });
+  }
+
+  function problem(q, answer, steps) {
+    return { q: q, a: String(answer), sol: steps.join("<br>"),
+      kind: "num", layout: "text", eq: false, work: 3 };
+  }
+
+  contest("digits", "🔐", function (rng, ctx) {
+    var a = rng.int(2, 9), b = rng.int(1, a - 1);
+    var sum = a + b, diff = a - b, steps = [];
+    var plus = "A + B = " + sum, minus = "A − B = " + diff;
+    if (ctx.diff === 2) {
+      plus = "AB + BA = " + (11 * sum);
+      steps.push("11 × (A + B) = " + (11 * sum) + " → A + B = " + sum);
+    }
+    if (ctx.diff > 0) {
+      minus = "AB − BA = " + (9 * diff);
+      steps.push("9 × (A − B) = " + (9 * diff) + " → A − B = " + diff);
+    }
+    steps.push("A = (" + sum + " + " + diff + ") : 2 = " + a,
+      "B = " + sum + " − " + a + " = " + b, "AB = " + (10 * a + b));
+    return problem(Z.m("adv.digits") + " " + plus + ", " + minus + ". AB = ?", 10 * a + b, steps);
+  });
+
+  contest("perimeters", "📐", function (rng, ctx) {
+    var side = rng.int(4, 15 + ctx.diff * 20);
+    var gap = rng.int(1, 5 + ctx.diff * 6);
+    var total = 7 * side + 3 * gap;
+    var steps = ["4 × □ + 3 × (□ + " + gap + ") = " + total,
+      "□ = (" + total + " − 3 × " + gap + ") : 7 = " + side,
+      "△ = " + side + " + " + gap + " = " + (side + gap)];
+    var target = ["□", "△", "4 × □"][ctx.diff];
+    if (ctx.diff === 2) steps.push("4 × " + side + " = " + (4 * side));
+    var task = problem(Z.m("adv.perimeters", { total: total, gap: gap }) + " " + target + " = ?",
+      [side, side + gap, 4 * side][ctx.diff], steps);
+    task.unit = Z.m("adv.unitCm");
+    return task;
+  });
+
+  contest("recurrence", "🔗", function (rng, ctx) {
+    var n = ctx.diff === 2 ? 3 : 2, values = [], steps = [];
+    while (values.length < n) values.push(rng.int(1, 9 + ctx.diff * 5));
+    var q = Z.m("adv.recurrence", { n: n }) + " " + values.join(", ");
+    for (var i = 0; i < 3 + ctx.diff; i++) {
+      var terms = values.slice(-n);
+      var next = terms.reduce(function (a, b) { return a + b; }, 0);
+      values.push(next);
+      steps.push(terms.join(" + ") + " = " + next);
+      q += i === 2 + ctx.diff ? ", ?" : ", __";
+    }
+    return problem(q, values[values.length - 1], steps);
+  });
+
+  contest("matches", "▦", function (rng, ctx) {
+    var w = rng.int(2, 7 + ctx.diff * 6);
+    var h = ctx.diff === 0 ? w : rng.int(2, 7 + ctx.diff * 6);
+    var rows = (h + 1) * w, cols = (w + 1) * h;
+    return problem(Z.m("adv.matches", { w: w, h: h }), rows + cols, [
+      "↔ (" + h + " + 1) × " + w + " = " + rows,
+      "↕ (" + w + " + 1) × " + h + " = " + cols,
+      rows + " + " + cols + " = " + (rows + cols)
+    ]);
+  });
+
+  contest("cycles", "🔁", function (rng, ctx) {
+    var max = ctx.max || (ctx.grade === 1 ? 10 : 30);
+    var size = Math.min(max + 1, 2 + ctx.diff + rng.int(0, 1));
+    var pool = [];
+    for (var i = 0; i <= max; i++) pool.push(i);
+    var group = rng.sample(pool, size);
+    var offset = rng.int(0, size - 1);
+    var shown = group.concat(group, group.slice(0, offset));
+    return problem(Z.m("adv.cycles") + " " + shown.join(", ") + ", ?", group[offset],
+      ["(" + group.join(", ") + ") ↻", group.slice(0, offset + 1).join(", ")]);
+  }, [1, 2, 3]);
+
+  contest("queue", "🚶", function (rng, ctx) {
+    var limit = ctx.max || (ctx.grade === 1 ? 20 : 100);
+    var total = rng.int(3, Math.min(limit, (ctx.grade === 1 ? 6 : 20) * (ctx.diff + 1)));
+    var pos = rng.int(1, total);
+    var behind = total - pos;
+    return problem(Z.m("adv.queue", { total: total, pos: pos }), behind + 1,
+      [total + " − " + pos + " = " + behind, behind + " + 1 = " + (behind + 1)]);
+  }, [1, 2, 3, 4]);
+
+  contest("balance", "⚖️", function (rng, ctx) {
+    var half = rng.int(3, (ctx.grade === 2 ? 10 : 25) * (ctx.diff + 1));
+    var move = rng.int(1, half - 1);
+    var left = half + move, right = half - move;
+    return problem(Z.m("adv.balance", { a: left, b: right }), move, [
+      "(" + left + " − " + right + ") : 2 = " + move,
+      left + " − " + move + " = " + half + " = " + right + " + " + move
+    ]);
+  }, [2, 3, 4, 5]);
+
+  contest("resize", "📏", function (rng, ctx) {
+    var scale = ctx.diff === 0 ? 1 : (ctx.diff === 1 ? 10 : 100);
+    var cut = rng.int(1, 10 * scale), extra = rng.int(1, 15 * scale);
+    function fmt(n) { return H.num(n / scale); }
+    var q = Z.m("adv.resize", { a: fmt(cut + extra), b: fmt(cut) });
+    var task = problem(q, fmt(2 * extra), [
+      "2 × (" + fmt(cut + extra) + " − " + fmt(cut) + ") = 2 × " + fmt(extra) + " = " + fmt(2 * extra)
+    ]);
+    task.unit = Z.m("adv.unitCm");
+    return task;
+  }, [5, 6, 7]);
+
+  contest("ratios", "↔️", function (rng, ctx) {
+    var a = rng.int(1, 5 + ctx.diff * 3);
+    var b = a + rng.int(1, 3 + ctx.diff * 3);
+    var unit = rng.int(2, 8 + ctx.diff * 7);
+    var gap = (b - a) * unit;
+    var target = ["x", "y", "x + y"][ctx.diff];
+    var parts = [a, b, a + b][ctx.diff];
+    return problem("x : y = " + a + " : " + b + ", y − x = " + gap + ". " + target + " = ?", parts * unit,
+      [gap + " : (" + b + " − " + a + ") = " + unit, target + " = " + parts + " × " + unit + " = " + (parts * unit)]);
+  }, [6, 7]);
+
+  contest("quadrants", "🧭", function (rng, ctx) {
+    var steps = [];
+    function coordinate(axis, value, level) {
+      if (!level) return String(value);
+      var start = rng.int(1, 15) * (value > 0 ? -1 : 1);
+      var expr = start + (value > 0 ? " + " : " − ") + Math.abs(value - start);
+      steps.push(axis + " = " + expr + " = " + value);
+      return expr;
+    }
+    var x = rng.pick([-1, 1]) * rng.int(1, 20), y = rng.pick([-1, 1]) * rng.int(1, 20);
+    var point = "A(" + coordinate("x", x, ctx.diff) + "; " + coordinate("y", y, ctx.diff === 2) + ")";
+    var quadrant = x > 0 ? (y > 0 ? 1 : 4) : (y > 0 ? 2 : 3);
+    steps.push("(" + (x > 0 ? "+" : "−") + "; " + (y > 0 ? "+" : "−") + ") → " + quadrant);
+    return problem(Z.m("adv.quadrants", { point: point }), quadrant, steps);
+  }, [6, 7]);
 })(window.Z);

@@ -120,6 +120,8 @@
     var grid = el("div", { class: "qcards", id: "qgrid" });
     tasks.forEach(function (task, i) { grid.appendChild(card(task, i)); });
     root.appendChild(grid);
+    root.appendChild(el("div", { class: "pager", id: "pager" }));
+    Solve.layout();
 
     var res = el("div", { class: "card card-pad result hidden", id: "solveResult" });
     root.appendChild(res);
@@ -151,7 +153,35 @@
     Solve.timer = setInterval(tick, 1000);
     tick();
     var firstInput = H.$(".qcard .inp", grid);
-    if (firstInput && window.innerWidth > 760) firstInput.focus();
+    if (firstInput && window.innerWidth > 760) firstInput.focus({ preventScroll: true });
+  };
+
+  Solve.layout = function (index) {
+    var st = Solve.state;
+    if (!st) return;
+    var single = H.$("#solo").checked;
+    var pager = H.$("#pager");
+    st.index = index === undefined ? st.index || 0 : index;
+    var cards = H.$$(".qcard", Solve.root);
+    cards.forEach(function (card, i) {
+      card.classList.toggle("hidden", single && i !== st.index);
+    });
+    pager.replaceChildren();
+    if (!single) return;
+    function move(delta) {
+      Solve.layout(st.index + delta);
+      var active = cards[st.index];
+      active.scrollIntoView({ block: "nearest" });
+      var input = H.$("input", active);
+      if (input && !input.readOnly) input.focus({ preventScroll: true });
+    }
+    pager.append(
+      el("button", { class: "btn btn-paper", text: "←", "aria-label": t("prevTask"),
+        disabled: st.index === 0 ? "" : null, onclick: function () { move(-1); } }),
+      el("strong", { text: (st.index + 1) + " / " + cards.length }),
+      el("button", { class: "btn", text: "→", "aria-label": t("nextTask"),
+        disabled: st.index === cards.length - 1 ? "" : null, onclick: function () { move(1); } })
+    );
   };
 
   function tick() {
@@ -206,7 +236,7 @@
 
     updateHud();
     if (ok && st.streak > 0 && st.streak % 5 === 0) burst(0.35);
-    if (st.done === st.tasks.length) setTimeout(finish, 500);
+    if (st.done === st.tasks.length) setTimeout(function () { if (Solve.state === st) finish(); }, 500);
   }
 
   function updateHud() {

@@ -64,8 +64,9 @@
 
   function route() {
     var r = parseHash();
-    var known = ["home", "studio", "teachers", "progress", "about"];
+    var known = ["home", "contest", "studio", "teachers", "progress", "about"];
     if (known.indexOf(r.view) === -1) r.view = "home";
+    if (r.view !== App.view) window.scrollTo(0, 0);
     App.view = r.view;
 
     if (r.view === "studio") {
@@ -86,7 +87,7 @@
       a.classList.toggle("on", a.getAttribute("href") === "#/" + r.view);
     });
     $("#topnav").classList.remove("open");
-    if (r.view !== "studio") window.scrollTo({ top: 0, behavior: "instant" in window ? "auto" : "auto" });
+
     document.title = r.view === "home" ? t("seoTitle") :
       t("nav" + r.view.charAt(0).toUpperCase() + r.view.slice(1)) + " · " + t("docTitle");
   }
@@ -127,6 +128,7 @@
     GRADES.forEach(function (g) {
       box.appendChild(gradeCard(g, function (grade) {
         App.cfg = starterConfig(grade);
+        applyMode("solve");
         App.dirty = true;
         fillPanel();
         go("studio", Sheet.encode(App.cfg));
@@ -168,6 +170,26 @@
     var box = $("#panelTopics");
     box.innerHTML = "";
     var gens = Z.reg.forGrade(App.cfg.grade);
+    var groups = [
+      ["arithmetic", "🔢", "counting addsub columnar times bigmuldiv order compare rounding place roman"],
+      ["everyday", "📚", "word clock units money"],
+      ["geoGroup", "📐", "geometry pythagoras"],
+      ["puzzles", "🧩", "logic missing sequence"],
+      ["algebraGroup", "🧮", "fractions decimals percent divis powers negatives equations algebra"],
+      ["navContest", "🏆", ""]
+    ];
+    var sections = {};
+    groups.forEach(function (group) {
+      var items = gens.filter(function (gen) {
+        return group[0] === "navContest" ? gen.contest : group[2].split(" ").includes(gen.id);
+      });
+      if (!items.length) return;
+      var details = el("details", { class: "topic-group" }, [
+        el("summary", {}, [group[1] + " " + t(group[0]), el("small")])
+      ]);
+      items.forEach(function (gen) { sections[gen.id] = details; });
+      box.appendChild(details);
+    });
     gens.forEach(function (gen) {
       var on = topicCount(gen.id) > 0;
       var row = el("div", { class: "topic" + (on ? " on" : ""), "data-id": gen.id });
@@ -184,7 +206,8 @@
           e.stopPropagation();
           var v = H.clamp(H.toInt(e.target.value, defaultCount(gen)), 1, 40);
           e.target.value = v;
-          setTopic(gen.id, v, true);
+          row.classList.add("on");
+          setTopic(gen.id, v);
         }
       });
       row.appendChild(cnt);
@@ -194,7 +217,15 @@
         setTopic(gen.id, nowOn ? H.toInt(cnt.value, defaultCount(gen)) : 0);
         row.classList.toggle("on", nowOn);
       });
-      box.appendChild(row);
+      var toggle = $(".t-txt", row);
+      toggle.tabIndex = 0;
+      toggle.setAttribute("role", "checkbox");
+      toggle.onkeydown = function (e) {
+        if (e.key === " " || e.key === "Enter") { e.preventDefault(); row.click(); }
+      };
+      var section = sections[gen.id];
+      section.appendChild(row);
+      if (on && gen.contest) section.open = true;
     });
     updateTotal();
   }
@@ -216,6 +247,32 @@
     var n = App.cfg.topics.reduce(function (s, x) { return s + x.count; }, 0);
     var node = $("#totalCount");
     if (node) node.textContent = n;
+    $("#jumpTasks").disabled = !n;
+    $("#btnPrint").disabled = !n;
+    $("#optSpace").disabled = App.mode === "print" && App.cfg.key === "only";
+    $("#btnShare").disabled = !n;
+    $("#pageEstWrap").classList.toggle("hidden", !n);
+    var selected = $("#selectedTopics");
+    selected.replaceChildren();
+    App.cfg.topics.forEach(function (item) {
+      var name = Z.i18n.gen(Z.reg.get(item.id), "name");
+      selected.appendChild(el("button", {
+        type: "button", text: name + " × " + item.count + "  ✕",
+        onclick: function () {
+          setTopic(item.id, 0);
+          renderTopics();
+        }
+      }));
+    });
+    $$(".topic-group").forEach(function (section) {
+      var rows = $$(".topic", section);
+      var active = rows.filter(function (row) {
+        var selected = topicCount(row.dataset.id) > 0;
+        $(".t-txt", row).setAttribute("aria-checked", selected);
+        return selected;
+      });
+      $("small", section).textContent = active.length + " / " + rows.length;
+    });
   }
 
   /** Push current cfg values into the form controls. */
@@ -259,7 +316,7 @@
       App.cfg.cols = H.toInt(e.target.value, 0); softRefresh();
     });
     $("#optKey").addEventListener("change", function (e) {
-      App.cfg.key = e.target.value; softRefresh();
+      App.cfg.key = e.target.value; updateTotal(); softRefresh();
     });
     $("#optPoints").addEventListener("change", function (e) {
       App.cfg.points = H.toInt(e.target.value, 0); softRefresh();
@@ -286,6 +343,9 @@
   /** Switch mode state + tab chrome, without triggering a render. */
   function applyMode(m) {
     App.mode = m;
+    $("#paperOptions").classList.toggle("hidden", m !== "print");
+    $(".solo").classList.toggle("hidden", m === "print");
+    $("#jumpTasks").textContent = t(m === "print" ? "modePrint" : "begin");
     if (App.cfg) App.cfg.mode = m;
     $$("#modeTabs button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-m") === m); });
     $("#printTools").classList.toggle("hidden", m !== "print");
@@ -300,12 +360,13 @@
   /** Full rebuild (tasks change). */
   function refresh() { App.dirty = true; syncUrl(); renderStudio(); }
   /** Layout-only rebuild (same tasks). */
-  function softRefresh() { syncUrl(); if (App.mode === "print") renderPaper(); }
+  function softRefresh() { syncUrl(); if (App.mode === "print" && App.cfg.topics.length) renderPaper(); }
 
   var renderStudio = H.debounce(function () {
     if (App.view !== "studio") return;
     updateTotal();
     if (!App.cfg.topics.length) {
+      Z.Solve.stop();
       $("#studioOut").innerHTML = '<div class="card card-pad tac muted" style="font-weight:700">🐣 ' + t("noTopics") + "</div>";
       return;
     }
@@ -402,12 +463,17 @@
     Z.Solve.start(model, out, function (what) {
       if (what === "new") { App.cfg.seed = Z.newSeed(); $("#seedBox").textContent = App.cfg.seed; App.dirty = true; refresh(); }
       else if (what === "retry") { App.dirty = true; renderSolve(); }
-      else if (what === "print") { setMode("print"); setTimeout(doPrint, 400); }
+      else if (what === "print") doPrint();
     });
   }
 
   function doPrint() {
-    if (App.mode !== "print") { setMode("print"); setTimeout(doPrint, 350); return; }
+    if (!App.cfg.topics.length) return;
+    applyMode("print");
+    syncUrl();
+    // Grade, count and difficulty changes debounce the preview. Print the current
+    // configuration even when the user clicks before that preview has settled.
+    renderPaper();
     Z.Store.countPrint();
     window.print();
   }
@@ -505,7 +571,8 @@
       try { localStorage.setItem("z4_lang", lang); } catch (e) { }
       applyLang();
       renderHomeGrades();
-      if ($("#panelTopics")) fillPanel();
+      Z.Contest.translate();
+      if (App.cfg) { fillPanel(); applyMode(App.mode); }
       App.dirty = true;
       route();
       if (App.view === "studio") renderStudio();
@@ -586,6 +653,17 @@
 
     renderHomeGrades();
     bindPanel();
+    Z.Contest.init();
+    $$("[data-launch]").forEach(function (button) {
+      button.onclick = function () {
+        if (!App.cfg) { App.cfg = starterConfig(1); fillPanel(); }
+        applyMode(button.dataset.launch);
+        go("studio", Sheet.encode(App.cfg));
+      };
+    });
+    $("#jumpTasks").onclick = function () { $(".studio .tools").scrollIntoView({ block: "start" }); };
+    $("#solo").checked = window.innerWidth <= 760;
+    $("#solo").onchange = function () { Z.Solve.layout(); };
 
     $$("#modeTabs button").forEach(function (b) {
       b.addEventListener("click", function () { setMode(b.getAttribute("data-m")); });
