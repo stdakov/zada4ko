@@ -87,8 +87,8 @@
     });
     $("#topnav").classList.remove("open");
     if (r.view !== "studio") window.scrollTo({ top: 0, behavior: "instant" in window ? "auto" : "auto" });
-    document.title = (r.view === "home" ? "" : t("nav" + r.view.charAt(0).toUpperCase() + r.view.slice(1)) + " · ") +
-      t("docTitle");
+    document.title = r.view === "home" ? t("seoTitle") :
+      t("nav" + r.view.charAt(0).toUpperCase() + r.view.slice(1)) + " · " + t("docTitle");
   }
 
   /* --------------------------- Config helpers ---------------------------- */
@@ -489,7 +489,13 @@
       history.replaceState(null, "", path + search + location.hash);
     }
     var link = $('link[rel="canonical"]');
-    if (link) link.href = location.origin + path;
+    if (link) {
+      link.href = new URL(path, link.href).href;
+      $('meta[property="og:url"]').content = link.href;
+    }
+    $('meta[name="description"]').content = t("seoDesc");
+    $('meta[property="og:description"]').content = t("seoDesc");
+    $('meta[property="og:title"]').content = t("docTitle");
   }
 
   /** Switch language; other than bg/en the words are fetched first. */

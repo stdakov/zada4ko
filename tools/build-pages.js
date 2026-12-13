@@ -383,6 +383,8 @@ function langHome(html, code) {
   Z.i18n.lang = code;
   var t = Z.i18n.t, url = SITE + langPath(code);
   html = html
+    .replace(/<title>[^<]*<\/title>/, "<title>" + esc(t("seoTitle")) + "</title>")
+    .replace(/(<meta name="description" content=")[^"]*(">)/, "$1" + attr(t("seoDesc")) + "$2")
     .replace(/(<!-- hreflang:start[^>]*-->)[\s\S]*?(<!-- hreflang:end -->)/, function (m, a, b) { return a + "\n" + hreflang + "\n" + b; });
   if (code === "bg") return html;
   html = html
@@ -391,14 +393,13 @@ function langHome(html, code) {
     .replace(/<meta name="keywords"[^>]*>\n/, "")
     .replace(/(<meta property="og:site_name" content=")[^"]*(">)/, "$1zada4ko$2")
     .replace(/"name": "Задачко",/g, '"name": "zada4ko",')
+    .replace(/("@type": "WebApplication",[\s\S]*?"url": ")[^"]*(")/, "$1" + url + "$2")
     .replace(/("@type": "WebApplication",[\s\S]*?"description": ")[^"]*(")/, function (m, a, b) {
       return a + t("seoDesc").replace(/"/g, '\\"') + b;
     })
     // the no-JavaScript note is Bulgarian + English; other languages keep the English line
     .replace(/(<noscript>[\s\S]*?)\s*<p><strong>За да[\s\S]*?<\/p>/, "$1")
     .replace(/<html lang="[^"]*">/, '<html lang="' + code + '">')
-    .replace(/<title>[^<]*<\/title>/, "<title>" + esc(t("seoTitle")) + "</title>")
-    .replace(/(<meta name="description" content=")[^"]*(">)/, "$1" + attr(t("seoDesc")) + "$2")
     .replace(/(<meta property="og:title" content=")[^"]*(">)/, "$1" + attr(t("docTitle")) + "$2")
     .replace(/(<meta property="og:description" content=")[^"]*(">)/, "$1" + attr(t("seoDesc")) + "$2")
     .replace(/(<link rel="canonical" href=")[^"]*(">)/, "$1" + url + "$2")
@@ -435,7 +436,7 @@ fs.writeFileSync(path.join(ROOT, "sitemap.xml"),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" ' +
   'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
   urls.map(function (u) {
-    return "  <url><loc>" + SITE + u[0] + "</loc>" + (u[2] || "") + "<lastmod>" + TODAY + "</lastmod><priority>" + u[1] + "</priority></url>";
+    return "  <url><loc>" + SITE + u[0] + "</loc>" + (u[2] || "") + "<priority>" + u[1] + "</priority></url>";
   }).join("\n") + "\n</urlset>\n");
 
 console.log("wrote " + (LANGS.length - 1) + " language home pages, " + GRADES.length + " grade pages, " +
